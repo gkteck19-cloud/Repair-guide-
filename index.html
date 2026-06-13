@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>इलेक्ट्रिकल-इलेक्ट्रॉनिक्स रिपेयर गाइड</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f4f6f9; color: #333; padding: 15px; padding-bottom: 80px; }
+        header { background: #1e3c72; color: white; padding: 20px; text-align: center; border-radius: 10px; margin-bottom: 15px; }
+        h1 { font-size: 22px; margin-bottom: 5px; }
+        
+        /* सर्च बार */
+        .search-box { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 12px; outline: none; }
+        .search-box:focus { border-color: #1e3c72; }
+
+        /* बैकअप पैनल */
+        .backup-container { display: flex; gap: 10px; margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .btn-backup { flex: 1; padding: 10px; font-size: 14px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; color: white; text-align: center; }
+        .btn-export { background: #2980b9; }
+        .btn-import { background: #8e44ad; position: relative; }
+        .file-input { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+        /* कार्ड स्टाइल */
+        .card { background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .appliance-title { font-size: 18px; color: #1e3c72; font-weight: bold; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-bottom: 10px; }
+        .badge { display: inline-block; padding: 3px 8px; font-size: 12px; border-radius: 4px; color: white; float: right; }
+        .elec { background: #e67e22; }
+        .glow { background: #2980b9; }
+
+        /* फॉल्ट ब्लॉक */
+        .fault-block { background: #fff5f5; border-left: 4px solid #e74c3c; padding: 10px; margin: 15px 0; border-radius: 4px; }
+        .fault-title { font-weight: bold; color: #c0392b; font-size: 15px; }
+        .symptom { font-size: 13px; color: #555; font-style: italic; margin: 3px 0 8px 0; }
+        
+        /* इमेज डिस्प्ले स्टाइल */
+        .fault-img { width: 100%; max-height: 250px; object-fit: contain; margin: 8px 0; border-radius: 6px; border: 1px solid #ddd; background: #fafafa; }
+
+        .solution-block { background: #f0fff4; border-left: 4px solid #2ecc71; padding: 10px; border-radius: 4px; margin-top: 5px; }
+        .solution-title { font-weight: bold; color: #27ae60; font-size: 14px; }
+        .solution-text { font-size: 14px; line-height: 1.5; white-space: pre-line; }
+
+        /* नया फॉर्म */
+        .add-form-container { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); margin-top: 20px; border: 1px solid #ddd; }
+        .form-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #1e3c72; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        .form-control { width: 100%; padding: 10px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; outline: none; }
+        .form-control:focus { border-color: #1e3c72; }
+        textarea.form-control { resize: vertical; min-height: 80px; }
+        .btn-submit { width: 100%; background: #27ae60; color: white; border: none; padding: 12px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Maa Bhagwati Repair Guide</h1>
+        <p>फॉल्ट, इमेज और त्वरित समाधान ऐप</p>
+    </header>
+
+    <!-- सर्च बार -->
+    <input type="text" id="searchBar" class="search-box" placeholder="मशीन या फॉल्ट का नाम खोजें..." onkeyup="searchFaults()">
+
+    <!-- बैकअप पैनल -->
+    <div class="backup-container">
+        <button class="btn-backup btn-export" onclick="exportBackup()">📤 बैकअप फाइल डाउनलोड करें</button>
+        <button class="btn-backup btn-import">
+            📥 बैकअप रीस्टोर करें
+            <input type="file" class="file-input" accept=".txt" onchange="importBackup(event)">
+        </button>
+    </div>
+
+    <!-- मुख्य डेटा कंटेनर -->
+    <div id="repairData"></div>
+
+    <!-- फॉर्म सेक्शन -->
+    <div class="add-form-container">
+        <div class="form-title">🛠️ नया फॉल्ट और फोटो जोड़ें</div>
+        <form id="faultForm" onsubmit="addNewFault(event)">
+            <div class="form-group">
+                <label>मशीन/आइटम का नाम</label>
+                <input type="text" id="itemName" class="form-control" placeholder="उदा: Induction या LED TV" required>
+            </div>
+            <div class="form-group">
+                <label>कैटगरी (Type)</label>
+                <select id="itemType" class="form-control">
+                    <option value="Electrical">Electrical (इलेक्ट्रिकल)</option>
+                    <option value="Electronics">Electronics (इलेक्ट्रॉनिक्स)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>फॉल्ट का नाम (Fault Title)</label>
+                <input type="text" id="faultTitle" class="form-control" placeholder="उदा: E0 Error या VIPer IC ब्लास्ट" required>
+            </div>
+            <div class="form-group">
+                <label>लक्षण (Symptoms)</label>
+                <input type="text" id="faultSymptom" class="form-control" placeholder="उदा: बर्तन गर्म नहीं हो रहा">
+            </div>
+            <div class="form-group">
+                <label>फॉल्ट / सर्किट की फोटो अपलोड करें (Optional)</label>
+                <input type="file" id="faultImageFile" class="form-control" accept="image/*">
+            </div>
+            <div class="form-group">
+                <label>समाधान (Solutions)</label>
+                <textarea id="faultSolution" class="form-control" placeholder="हर पॉइंट अगली लाइन में लिखें..." required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">💾 डेटाबेस में सेव करें</button>
+        </form>
+    </div>
+
+    <script>
+        const defaultDatabase = [
+            {
+                name: "Mixer Grinder (मिक्सर ग्राइंडर)",
+                type: "Electrical",
+                class: "elec",
+                faults: [
+                    {
+                        title: "मोटर पूरी तरह बंद है (Dead Motor)",
+                        symptom: "सप्लाई चालू करने पर कोई आवाज या हलचल नहीं होना।",
+                        image: "", // डिफ़ॉल्ट में इमेज खाली है
+                        solution: "1. मिक्सर के नीचे लगे लाल रंग के ओवरलोड स्विच (OLP) को दबाकर रीसेट करें।\n2. मेन लीड वायर और प्लग टॉप को मल्टीमीटर से चेक करें।"
+                    }
+                ]
+            }
+        ];
+
+        let repairDatabase = JSON.parse(localStorage.getItem('repairData')) || defaultDatabase;
+
+        function displayData(data) {
+            const container = document.getElementById('repairData');
+            container.innerHTML = '';
+            data.forEach(item => {
+                if(item.faults.length === 0) return;
+                let card = document.createElement('div');
+                card.className = 'card';
+                let html = `<div class="appliance-title">${item.name} <span class="badge ${item.type === 'Electrical' ? 'elec' : 'glow'}">${item.type}</span></div>`;
+                
+                item.faults.forEach(fault => {
+                    // अगर इमेज मौजूद है तो ही इमेज टैग जोड़ें
+                    let imgTag = fault.image ? `<img src="${fault.image}" class="fault-img" alt="Fault Image">` : '';
+
+                    html += `
+                        <div class="fault-block">
+                            <div class="fault-title">⚠️ फॉल्ट: ${fault.title}</div>
+                            <div class="symptom"><strong>लक्षण:</strong> ${fault.symptom}</div>
+                            ${imgTag}
+                            <div class="solution-block">
+                                <div class="solution-title">✅ समाधान (Solution):</div>
+                                <div class="solution-text">${fault.solution}</div>
+                            </div>
+                        </div>`;
+                });
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+        }
+
+        // इमेज को Base64 में बदलने और डेटा सेव करने का मुख्य फंक्शन
+        function addNewFault(event) {
+            event.preventDefault();
+            
+            const itemName = document.getElementById('itemName').value.trim();
+            const itemType = document.getElementById('itemType').value;
+            const faultTitle = document.getElementById('faultTitle').value.trim();
+            const faultSymptom = document.getElementById('faultSymptom').value.trim();
+            const faultSolution = document.getElementById('faultSolution').value.trim();
+            const imageFile = document.getElementById('faultImageFile').files[0];
+
+            // अगर यूजर ने फोटो चुनी है, तो उसे प्रोसेस करें
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    saveDataWithImage(itemName, itemType, faultTitle, faultSymptom, faultSolution, e.target.result);
+                };
+                reader.readAsDataURL(imageFile); // यह फोटो को छोटे टेक्स्ट कोड में बदल देता है
+            } else {
+                // अगर फोटो नहीं चुनी है, तो बिना फोटो के सेव करें
+                saveDataWithImage(itemName, itemType, faultTitle, faultSymptom, faultSolution, "");
+            }
+        }
+
+        function saveDataWithImage(itemName, itemType, faultTitle, faultSymptom, faultSolution, base64Image) {
+            const newFaultObj = { 
+                title: faultTitle, 
+                symptom: faultSymptom ? faultSymptom : "कोई विशेष लक्षण नहीं", 
+                image: base64Image, // यहाँ इमेज का कोड सेव हो रहा है
+                solution: faultSolution 
+            };
+            
+            let existingItem = repairDatabase.find(item => item.name.toLowerCase() === itemName.toLowerCase());
+
+            if (existingItem) { 
+                existingItem.faults.push(newFaultObj); 
+            } else { 
+                repairDatabase.push({ name: itemName, type: itemType, class: itemType === 'Electrical' ? 'elec' : 'glow', faults: [newFaultObj] }); 
+            }
+
+            try {
+                localStorage.setItem('repairData', JSON.stringify(repairDatabase));
+                displayData(repairDatabase);
+                document.getElementById('faultForm').reset();
+                alert("फोटो के साथ फॉल्ट सफलतापूर्वक सेव हो गया है!");
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            } catch (e) {
+                // अगर फोन की मेमोरी फुल हो जाए (अधिक भारी फोटो के कारण)
+                alert("त्रुटि: फोटो का साइज बहुत बड़ा है! कृपया कम साइज या कंप्रेस की हुई फोटो अपलोड करें।");
+            }
+        }
+
+        // BACKUP & RESTORE
+        function exportBackup() {
+            const dataStr = JSON.stringify(repairDatabase);
+            const dataBlob = new Blob([dataStr], { type: 'text/plain' });
+            const date = new Date().toISOString().slice(0, 10);
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(dataBlob);
+            downloadLink.download = `Repair_App_With_Pics_Backup_${date}.txt`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        if (confirm("क्या आप पुराना बैकअप लोड करना चाहते हैं? इसमें आपकी पुरानी तस्वीरें भी वापस आ जाएंगी।")) {
+                            repairDatabase = importedData;
+                            localStorage.setItem('repairData', JSON.stringify(repairDatabase));
+                            displayData(repairDatabase);
+                            alert("तस्वीरों के साथ बैकअप सफलतापूर्वक रीस्टोर हो गया है!");
+                        }
+                    } else { alert("गलत फाइल फॉर्मेट!"); }
+                } catch (error) { alert("फाइल लोड करने में गड़बड़ हुई।"); }
+            };
+            reader.readAsText(file);
+        }
+
+        function searchFaults() {
+            const query = document.getElementById('searchBar').value.toLowerCase();
+            const filteredData = repairDatabase.map(item => {
+                const nameMatch = item.name.toLowerCase().includes(query);
+                const filteredFaults = item.faults.filter(fault => 
+                    fault.title.toLowerCase().includes(query) || 
+                    fault.symptom.toLowerCase().includes(query) ||
+                    fault.solution.toLowerCase().includes(query)
+                );
+                return { ...item, faults: nameMatch ? item.faults : filteredFaults };
+            });
+            displayData(filteredData);
+        }
+
+        displayData(repairDatabase);
+    </script>
+</body>
+</html>
